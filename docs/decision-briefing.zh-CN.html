@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber 会被 Robotaxi 取代吗？— 决策简报（P8-v2）</title>
+<style>
+/* 1rem = 16px at 1280×720; the frame is always 80rem × 45rem, so every slide scales like a deck. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11, 11, 11, .10);
+  --blue: #2a78d6; --blue-100: #cde2fb; --orange: #eb6834; --red: #e34948; --mid: #f0efec;
+  --good: #0ca30c; --warning: #fab219; --critical: #d03b3b;
+  font: 16px/1.5 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: min(1.25vw, 2.2222vh);
+  scroll-snap-type: y mandatory;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+p { margin: 0; }
+ul { margin: 0; padding-left: 1.1em; }
+li + li { margin-top: .3rem; }
+a { color: inherit; }
+h1, h2 { margin: .4rem 0 0; line-height: 1.25; letter-spacing: -.01em; }
+h1 { font-size: 2.75rem; }
+h2 { font-size: 1.7rem; }
+h3 { margin: 0 0 .5rem; font-size: 1rem; }
+b { font-weight: 700; }
+i { font-style: normal; }
+
+.slide { height: 100vh; display: grid; place-items: center; scroll-snap-align: start; }
+.frame { width: 80rem; height: 45rem; padding: 2.25rem 3rem 1.25rem; display: flex; flex-direction: column; gap: 1.1rem; background: var(--surface); }
+.kicker { display: flex; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+.kicker::before { content: ""; width: 1.6rem; height: 3px; border-radius: 2px; background: var(--blue); }
+.sub { margin-top: .35rem; font-size: .95rem; color: var(--ink-2); }
+.body { flex: 1; min-height: 0; display: grid; gap: 1.5rem; align-content: start; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c32 { grid-template-columns: 3fr 2fr; }
+.frame > footer { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-top: .5rem; border-top: 1px solid var(--grid); font-size: .7rem; color: var(--ink-2); }
+.pg { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note { font-size: .88rem; color: var(--ink-2); }
+.note + .note { margin-top: .6rem; }
+.note b { color: var(--ink); }
+.callout { padding: .7rem 1rem; border-left: 3px solid var(--blue); background: var(--page); font-size: .95rem; }
+
+/* status: shape + label, never color alone */
+.st { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.st::before { content: ""; width: .75rem; height: .75rem; border-radius: 50%; background: var(--good); }
+.st.warn::before { width: .85rem; border-radius: 0; background: var(--warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.st.crit::before { border-radius: 2px; background: var(--critical); }
+.st.pend::before { background: none; box-shadow: inset 0 0 0 2px var(--muted); }
+
+/* cover */
+.cover .body { align-content: stretch; }
+.answer { border: 1px solid var(--border); border-radius: .75rem; padding: 2rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+.q { font-size: .9rem; font-weight: 600; color: var(--ink-2); }
+.hero { font-size: 4.25rem; font-weight: 700; line-height: 1.1; }
+.lead { font-size: 1.05rem; font-weight: 600; }
+.answer ul { font-size: .95rem; color: var(--ink-2); }
+
+/* figures */
+figure { margin: 0; min-width: 0; }
+.fhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; font-size: .8rem; color: var(--ink-2); }
+figure.show-table .chart, figure:not(.show-table) > table { display: none; }
+.tv { flex: none; font: inherit; font-size: .7rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: .4rem; padding: .1rem .55rem; cursor: pointer; }
+.tv:hover { background: var(--page); }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+th, td { padding: .35rem .6rem; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-bottom: .5rem; font-size: .8rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.sw { width: .8rem; height: .8rem; border-radius: 2px; }
+.lk { width: 1rem; height: 2px; border-radius: 1px; }
+
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink); font-size: 14px; }
+svg .tick { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+svg .l2 { fill: var(--ink-2); font-size: 12.5px; }
+svg .b { font-weight: 700; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+svg .grid { stroke: var(--grid); }
+svg .axis { stroke: var(--axis); }
+svg .thr { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .price { stroke: var(--ink); stroke-width: 2; }
+svg .zone { fill: var(--mid); }
+svg .dot { fill: var(--blue); stroke: var(--surface); stroke-width: 2; }
+svg .hit { fill: transparent; }
+svg .mark, svg [tabindex] { outline: none; }
+svg .mark:hover .dot, svg .mark:focus .dot { stroke: var(--ink); }
+svg .xhair { stroke: var(--ink-2); }
+svg [tabindex]:focus-visible { stroke: var(--blue); stroke-width: 1.5; }
+
+/* slide 2: scenario cards */
+.scen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.sc { border-top: 3px solid var(--grid); padding-top: .6rem; }
+.sc-t { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.sc-id { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--blue-100); font-size: .8rem; }
+.sc-d { margin: .25rem 0 .35rem; font-size: .8rem; color: var(--ink-2); }
+.sc-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; font-size: .8rem; color: var(--ink-2); }
+.sc-v { font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+
+/* slide 3: break-even bands + price gate */
+.ctl { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: .5rem; }
+.ctl button { font: inherit; font-size: .8rem; border: 0; border-radius: .35rem; padding: .3rem .8rem; background: none; color: var(--ink-2); cursor: pointer; }
+.ctl button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.bands { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1rem; align-items: center; }
+.bl { font-size: .9rem; font-weight: 600; }
+.bb { display: flex; gap: 2px; height: 1.5rem; border-radius: 4px; overflow: hidden; }
+.bb i { flex: 0 1 0%; min-width: 0; transition: flex-basis .5s ease; }
+.bm, .bx, .bx-t { grid-column: 2; position: relative; }
+.bm { height: 1.5rem; margin-bottom: 1rem; font-size: .75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bm span, .bx span { position: absolute; transform: translateX(-50%); white-space: nowrap; transition: left .5s ease; }
+.bm span { top: .15rem; }
+.bm span.start { transform: none; }
+.bx { height: 1.3rem; border-top: 1px solid var(--axis); font-size: .72rem; color: var(--muted); }
+.bx span { top: .2rem; }
+.bx-t { text-align: center; font-size: .75rem; color: var(--ink-2); }
+.worth { background: var(--blue); } .watch { background: var(--mid); } .avoid { background: var(--red); }
+.gate { position: relative; margin: 2.4rem 0 3.4rem; }
+.g-track { position: relative; height: 1.5rem; border-radius: 4px; background: var(--blue-100); }
+.g-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px 0 0 4px; background: var(--blue); transition: width .5s ease; }
+.g-price { position: absolute; top: -.5rem; bottom: -.5rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.g-price span { position: absolute; bottom: calc(100% + .2rem); left: 50%; transform: translateX(-50%); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.g-tick { position: absolute; top: 100%; width: 1px; height: .5rem; background: var(--ink-2); }
+.g-tick span { position: absolute; top: calc(100% + .15rem); left: 50%; transform: translateX(-50%); font-size: .75rem; line-height: 1.3; color: var(--ink-2); text-align: center; white-space: pre; }
+.g-end { position: absolute; top: calc(100% + .3rem); font-size: .72rem; color: var(--muted); }
+.verdict { margin-bottom: 1rem; font-size: .9rem; font-weight: 600; }
+.verdict .st { margin-right: .4rem; }
+[data-mode="yellow"] .if-green, [data-mode="green"] .if-yellow { display: none; }
+
+/* slide 4: value-loss bars + tiles */
+.hbars { display: grid; grid-template-columns: 14rem 1fr; column-gap: 1.25rem; row-gap: 1.6rem; align-items: center; }
+.hn b { display: block; font-size: .95rem; }
+.hn span { font-size: .75rem; color: var(--ink-2); }
+.ht { display: flex; align-items: center; gap: .5rem; height: 1.5rem; border-left: 1px solid var(--axis); outline: none; }
+.ht:focus-visible { box-shadow: 0 0 0 2px var(--blue); }
+.hb { flex: none; height: 100%; border-radius: 0 4px 4px 0; background: var(--axis); }
+.hb.em { background: var(--blue); }
+.ht:hover .hb { filter: brightness(1.08); }
+.hv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hx { grid-column: 2; position: relative; height: 1.2rem; margin-top: -.6rem; font-size: .72rem; color: var(--muted); }
+.hx span { position: absolute; transform: translateX(-50%); }
+.tiles { display: grid; gap: .8rem; }
+.tile { border: 1px solid var(--border); border-radius: .6rem; padding: .6rem 1rem; }
+.tile .k { font-size: .8rem; color: var(--ink-2); }
+.tile .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+.tile .v small { margin-left: .25rem; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+
+/* slide 5: mechanism cards */
+.mech { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.mc { display: flex; flex-direction: column; gap: .35rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: .7rem; }
+.mc.hot { box-shadow: inset 0 3px 0 var(--warning); }
+.mc header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.mc h3 { margin: 0; font-size: .95rem; }
+.mc .v { font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+.mc .vl { font-size: .75rem; color: var(--ink-2); }
+.mc .why { font-size: .8rem; }
+.mc .rule { margin-top: auto; padding-top: .35rem; border-top: 1px solid var(--grid); font-size: .72rem; color: var(--ink-2); }
+
+/* slide 7: playbook */
+.play { display: grid; grid-template-columns: 5.5rem repeat(3, 1fr); border-top: 1px solid var(--ink); }
+.play > * { padding: .7rem .8rem; border-bottom: 1px solid var(--grid); font-size: .9rem; }
+.play .ph { font-size: .85rem; font-weight: 700; }
+.play .rh { font-size: 1rem; font-weight: 700; }
+.play .rh small { display: block; font-size: .7rem; font-weight: 400; color: var(--ink-2); }
+
+/* slide 8 */
+.claims td:first-child { font-weight: 700; }
+.claims { font-size: .92rem; }
+.claims td, .claims th { padding: .5rem .6rem; }
+.facts th { white-space: nowrap; }
+.facts { font-size: .85rem; }
+
+/* slide 9: channel facts */
+.units { display: flex; flex-wrap: wrap; gap: 4px; max-width: 24rem; margin: .4rem 0 .5rem; }
+.units i { width: 1.1rem; height: 1.1rem; border-radius: 3px; background: var(--axis); }
+.units i.u { background: var(--blue); }
+.units i.n { background: none; box-shadow: inset 0 0 0 1.5px var(--axis); }
+.meter { position: relative; height: 1.1rem; margin-top: .5rem; border-radius: 4px; background: var(--blue-100); }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px 0 0 4px; background: var(--blue); }
+.meter b { position: absolute; top: -.3rem; bottom: -.3rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.mlabels { position: relative; height: 2.1rem; font-size: .75rem; color: var(--ink-2); }
+.mlabels span { position: absolute; top: .3rem; transform: translateX(-50%); white-space: nowrap; }
+.mlabels span.end { transform: translateX(-100%); }
+.chain { display: grid; gap: .9rem; }
+.chain > div { padding-left: .8rem; border-left: 3px solid var(--grid); font-size: .86rem; }
+.chain > div.pro { border-color: var(--blue); }
+.chain > div.con { border-color: var(--red); }
+
+pre { margin: .4rem 0 0; padding: .6rem .8rem; background: var(--page); border: 1px solid var(--border); border-radius: .4rem; font-size: .72rem; white-space: pre-wrap; }
+
+#tip { position: fixed; z-index: 10; pointer-events: none; min-width: 9rem; max-width: 22rem; padding: .5rem .7rem; background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; box-shadow: 0 4px 16px rgba(11, 11, 11, .12); font-size: .8rem; }
+#tip[hidden] { display: none; }
+#tip .t { margin-bottom: .2rem; color: var(--ink-2); }
+#tip .r { display: flex; align-items: baseline; gap: .45rem; }
+#tip .r i { flex: none; width: .8rem; height: 2px; align-self: center; }
+#tip .r span { color: var(--ink-2); }
+
+/* Too small for a whole 16:9 slide: flow as a document instead. */
+@media screen and (max-width: 1000px), screen and (max-height: 560px), screen and (max-aspect-ratio: 4/5) {
+  :root { font-size: 15px; scroll-snap-type: none; }
+  .slide { height: auto; display: block; }
+  .frame { width: auto; height: auto; padding: 2rem 1.5rem; }
+}
+@media screen and (max-width: 760px) {
+  .c2, .c32, .scen, .mech, .play { grid-template-columns: 1fr; }
+  .hero { font-size: 2.5rem; }
+}
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  :root { font-size: 16px; scroll-snap-type: none; }
+  body { background: none; }
+  .slide { height: auto; display: block; break-after: page; }
+  .frame { height: 719px; overflow: hidden; }  /* a full 720px frame spills a blank page */
+  .tv, #tip { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<section class="slide cover">
+  <div class="frame">
+    <header>
+      <p class="kicker">决策简报 · P8-v2 · 受众：Uber 管理层与投资者</p>
+      <h1>Uber 会被 Robotaxi 取代吗？</h1>
+      <p class="sub">两个问题的事前答案，已按冻结规则给出；此后每份财报只用于佐证或修正。</p>
+    </header>
+    <div class="body c2">
+      <article class="answer">
+        <p class="q">Q1 · 以现价 $69.22 投资 Uber 值得吗？</p>
+        <p class="hero">观望</p>
+        <p class="lead">现价已计入相当乐观的前景，却没有为最主要的风险留出余量。</p>
+        <ul>
+          <li>「双渠道共存」情景每股约 $80.99，按现价买入的隐含年化回报 11.2%，只略高于 10% 的门槛</li>
+          <li>抽成率亮黄灯，「值得」需要 20% 的安全边际，即加权价值至少 $83.06</li>
+        </ul>
+      </article>
+      <article class="answer">
+        <p class="q">Q2 · 什么现象意味着 Uber 正被取代或萎缩？</p>
+        <p class="hero">盯利润率</p>
+        <p class="lead">Robotaxi 最大的威胁不是订单被抢，而是分成被压缩。</p>
+        <ul>
+          <li>利润率压缩使每股少 $16.36，份额流失只少 $3.85</li>
+          <li>当前唯一的黄灯：调整后 Mobility 抽成率同比 −1.27pp（黄灯线 −1pp）</li>
+        </ul>
+      </article>
+    </div>
+    <p class="callout"><b>一个信号决定结论。</b>只信「双渠道共存」时，现价 $69.22 恰好落在 $67.49（黄灯下的门槛价）与 $73.63（绿灯下的门槛价）之间；而抽成率读数离黄灯线只有 0.27pp，落在约 ±0.5pp 的调整误差之内。</p>
+    <footer><span>信息截止 2026-09-25 · 现价锚 2026-09-24 收盘 $69.22 · INV-v1／EW-v1 于 2026-09-26 冻结 · 研究假设下的条件结果，不是目标价或个人投资建议</span><span class="pg">← → 翻页 · F 全屏 · 01 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">Q1 · 以现价投资值得吗</p>
+      <h2>现价已计入相当乐观的前景：三个情景中只有 A 越过「值得」所需的 $83.06</h2>
+      <p class="sub">每股价值（美元，统一以 10% 折现），对照现价与「值得」门槛（现价 ×（1 + 安全边际））</p>
+    </header>
+    <div class="body">
+      <figure id="f-value">
+        <div class="fhead"><span>A／B／C 三个情景的每股价值</span></div>
+        <div class="chart"><svg role="img" aria-label="三个情景的每股价值与现价、门槛的位置"></svg></div>
+      </figure>
+      <div class="scen" id="scen"></div>
+      <p class="note">即使在 C 下，按现价买入的隐含年化回报仍为正，只是低于 10% 的门槛——C 描述的是「萎缩并跑输资本成本」，不是「消失」。</p>
+    </div>
+    <footer><span>门槛 = 现价 ×（1 + 安全边际）；M1—M3 任一黄灯时安全边际取 20%，否则 10%。来源：P6 §4，冻结记录 inv-ew-v1-freeze.json</span><span class="pg">02 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame" data-mode="yellow">
+    <header>
+      <p class="kicker">Q1 · 以现价投资值得吗</p>
+      <h2>抽成率这一个信号，就能把「观望」翻成「值得」</h2>
+      <p class="sub">本研究不设主观概率：按你对 A、B 的相对看法，读出 C 的概率落在哪一段。切换查看 M2 黄灯解除后的变化。</p>
+    </header>
+    <div class="body c32">
+      <figure id="f-bands">
+        <div class="ctl" role="group" aria-label="M2 灯号">
+          <button type="button" data-mode="yellow" aria-pressed="true">当前：M2 黄灯（安全边际 20%）</button>
+          <button type="button" data-mode="green" aria-pressed="false">假设黄灯解除（安全边际 10%）</button>
+        </div>
+        <div class="fhead"><div class="legend" style="margin:0"><span><i class="sw worth"></i>值得（条件）</span><span><i class="sw watch"></i>观望</span><span><i class="sw avoid"></i>回避</span></div></div>
+        <div class="chart"><div class="bands"></div></div>
+      </figure>
+      <div>
+        <h3>只信「双渠道共存」时的价格视角</h3>
+        <div class="gate" id="gate"></div>
+        <p class="verdict"><span class="if-yellow"><span class="st warn">黄灯</span>现价在「值得」区之外 → 观望</span><span class="if-green"><span class="st">绿灯</span>现价落入「值得」区 → 值得（条件）</span></p>
+        <p class="note">黄灯下，价格需 ≤ $67.49 才「值得」；黄灯解除后 ≤ $73.63 即可。现价 $69.22 恰好夹在中间。</p>
+        <p class="note">而 M2 读数 −1.27pp 离黄灯线只有 <b>0.27pp</b>，落在约 ±0.5pp 的调整误差之内：若英国业务模式的实际影响在约 427bp 以上，M2 就回到绿灯。</p>
+        <p class="note"><b>转为「回避」：</b>M1—M3 任一亮红灯（论点破裂，除非股价已跌到 $54.36 以下），或你判断 C 的概率超过约 44%—57%。</p>
+      </div>
+    </div>
+    <footer><span>规则 INV-v1：门槛回报率 10%；「值得」要求 10% 安全边际，M1—M3 任一黄灯时 20%；不设主观权重，只报告盈亏平衡权重。来源：P6 §4，决策报告 Q1 与附录 A4</span><span class="pg">03 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">Q2 · 什么现象意味着被取代</p>
+      <h2>Robotaxi 最大的威胁不是订单被抢，而是分成被压缩</h2>
+      <p class="sub">把 C 的设定逐项单独施加到 B（每股 $80.99）上，每股价值减少多少</p>
+    </header>
+    <div class="body c32">
+      <figure id="f-drivers">
+        <div class="fhead"><span>每股价值变化（美元）</span></div>
+        <div class="chart"><div class="hbars"></div></div>
+        <p class="note" style="margin-top:1.4rem">各项单独施加、彼此有交互，不能相加；同时施加即为 C，合计 −$26.63。</p>
+      </figure>
+      <div>
+        <h3>为什么份额流失伤得少</h3>
+        <p class="note">直接暴露的市场只占 Mobility GB 约 15%（美国约 50% × 美国前 20 城约 30%）；即使被夺走一半，到 2031 年累计也只少 7.5%，而且 Delivery 不受影响。利润率压缩却作用于全部 Mobility。</p>
+        <h3 style="margin-top:1.2rem">把信号换算成股价</h3>
+        <div class="tiles">
+          <div class="tile"><p class="k">Mobility 利润率每变动 0.1pp</p><p class="v">≈ $0.92<small>／股</small></p></div>
+          <div class="tile"><p class="k">若 1.27pp 的抽成下行不再被成本抵消</p><p class="v">≈ $11.7<small>／股，约现价的 17%</small></p></div>
+          <div class="tile"><p class="k">每 $1bn 无回收的 AV 投入</p><p class="v">≈ $0.49<small>／股</small></p></div>
+        </div>
+      </div>
+    </div>
+    <footer><span>来源：P6 §5—§6，以 B 为基准的单因素敏感度</span><span class="pg">04 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">Q2 · 什么现象意味着被取代</p>
+      <h2>预警：六项机制中只有「抽成压缩」亮黄灯，聚合器上行仍待验证</h2>
+      <p class="sub">EW-v1 冻结阈值下的状态，截至 2026Q2；任何红灯都需连续两季</p>
+    </header>
+    <div class="body mech">
+      <article class="mc hot">
+        <header><h3>M2 抽成压缩</h3><span class="st warn">黄灯</span></header>
+        <p class="v">−1.27pp</p>
+        <p class="vl">调整后抽成率同比；分部利润率同比仍为 +0.36pp</p>
+        <p class="why">AV 供给集中在少数公司手里，议价力从平台转向车队；AV 单越多，混合抽成越低。</p>
+        <p class="rule">黄：同比低于 −1pp　红：连续两季如此，且分部利润率同比转负</p>
+      </article>
+      <article class="mc">
+        <header><h3>M1 直销绕开</h3><span class="st">绿灯</span></header>
+        <p class="v">20%</p>
+        <p class="vl">Mobility 固定汇率增速</p>
+        <p class="why">车队用自有 app 在最密集的城区直接获客。公司称 LA／SF／Phoenix 份额同比上升，但 Waymo 已在 13 城自营，只有 2 城经 Uber。</p>
+        <p class="rule">黄：增速低于 13%，或合作方在合作城市上线自有 app　红：连续两季低于 8%、合作方退出 Uber，或份额陈述反转</p>
+      </article>
+      <article class="mc">
+        <header><h3>M3 资本加重</h3><span class="st">绿灯</span></header>
+        <p class="v">0.56%</p>
+        <p class="vl">TTM CapEx／营收</p>
+        <p class="why">为锁定 AV 供给而买车、建场站、给保底，轻资产变重。已宣布未来数年逾 $10bn 的 AV 资本承诺；TTM FCF 同比从 +79.7% 放缓到 +18.5%。</p>
+        <p class="rule">黄：超过 0.8%，或 FCF 转化率低于 80%　红：连续两季超过 1.2%</p>
+      </article>
+      <article class="mc">
+        <header><h3>M4 混合网络失血</h3><span class="st">绿灯</span></header>
+        <p class="v">+2.4%</p>
+        <p class="vl">月均使用频次同比</p>
+        <p class="why">AV 拿走密集订单后，司机收入下降、流失，服务变差。</p>
+        <p class="rule">黄：使用频次同比转负</p>
+      </article>
+      <article class="mc">
+        <header><h3>M6 集团掩盖</h3><span class="st pend">未触发</span></header>
+        <p class="v">—</p>
+        <p class="vl">集团与 Mobility 的信号一致</p>
+        <p class="why">Delivery 的增长让集团数字好看，掩盖 Mobility 的恶化。</p>
+        <p class="rule">触发：集团增速达标，而 Mobility 指标亮黄或红</p>
+      </article>
+      <article class="mc">
+        <header><h3>U1 聚合器胜出（反向）</h3><span class="st pend">待定</span></header>
+        <p class="v">7 城</p>
+        <p class="vl">Uber 渠道 AV 上线城市（2025Q4 与 2026Q2 都是 7 个）</p>
+        <p class="why">若车队需要 Uber 的需求来填满车辆，Uber 不必自担资本就能获得新供给。</p>
+        <p class="rule">上行确认：2026 年底达 15 城　黄：少于 10 城（下半年需净增 8 城）</p>
+      </article>
+    </div>
+    <footer><span>来源：P7 §3，决策报告 Q2。M5 价格通缩为绿灯，与 M1 共用 Mobility 增速指标，未单列。</span><span class="pg">05 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">Q2 · 什么现象意味着被取代</p>
+      <h2>调整后抽成率同比已连续三季为负，利润率仍靠成本效率撑住</h2>
+      <p class="sub">Mobility 同比变化（百分点）；2026Q1—Q2 的抽成率已回加英国业务模式影响约 400bp，误差约 ±0.5pp</p>
+    </header>
+    <div class="body c32">
+      <figure id="f-signal">
+        <div class="fhead"><div class="legend" style="margin:0">
+          <span><i class="lk" style="background:var(--blue)"></i>调整后 Mobility 抽成率同比</span>
+          <span><i class="lk" style="background:var(--orange)"></i>Mobility 分部利润率同比</span>
+          <span><svg width="10" height="14" viewBox="0 0 10 14" style="width:.6rem"><path d="M5 1v12M1 1h8M1 13h8" stroke="var(--blue)" stroke-width="1.5" fill="none"/></svg>±0.5pp 调整误差</span>
+        </div></div>
+        <div class="chart"><svg role="img" aria-label="2024Q3 至 2026Q2 的调整后抽成率同比与分部利润率同比"></svg></div>
+      </figure>
+      <div>
+        <h3>怎么读这张图</h3>
+        <p class="note"><b>黄灯的含义：</b>调整后抽成率同比自 2025Q2 的 +0.83pp 起连续走低，到 2026Q2 为 −1.27pp；同期分部利润率同比仍为 +0.36pp，成本效率在抵消。</p>
+        <p class="note"><b>原因尚未识别：</b>低价产品、激励、竞争，或 AV 单的结算口径都有可能，不能直接归因于 AV。</p>
+        <p class="note"><b>转红条件：</b>抽成率同比连续两季低于 −1pp，且分部利润率同比转负。届时论点破裂，判断变为「回避」，除非价格已不高于 $54.36。</p>
+        <p class="note"><b>Q3 财报先确认：</b>读数离黄灯线只有 0.27pp、在误差之内，公司能否给出比「约 400bp」更精确的调整数。</p>
+      </div>
+    </div>
+    <footer><span>来源：P7 §2（同一份新闻稿的本期与上年同期两列）。2024Q3 抽成率不可比；2025Q4 起分部利润为 Segment Operating Income 口径，同比均在同一口径内计算。</span><span class="pg">06 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">应对</p>
+      <h2>管理层守住每单净贡献，投资者守住安全边际</h2>
+      <p class="sub">按灯号分三档：不论信号都要做的事、当前黄灯下的重点、出现红灯时的动作</p>
+    </header>
+    <div class="body">
+      <div class="play">
+        <div></div>
+        <div class="ph">现在就做（不论信号）</div>
+        <div class="ph"><span class="st warn">当前：M2 黄灯</span></div>
+        <div class="ph"><span class="st crit">若出现红灯</span></div>
+        <div class="rh">管理层</div>
+        <ul>
+          <li>每个主要区域至少保留 3 家 AV 合作方</li>
+          <li>合同设每单净贡献底线（计入被替代的人工单、保底和固定成本）；保底只用于试点期</li>
+          <li>资本按利用率分阶段释放，保留调度权、数据权和退出权；AV 资本优先走第三方融资</li>
+          <li>把「AV + 人类司机」的混合网络当护城河经营；用 Uber One 和跨业务捆绑提高转换成本</li>
+        </ul>
+        <ul>
+          <li>查清 Mobility 抽成下行的来源：低价产品、激励、竞争，还是 AV 结算</li>
+          <li>在新的 AV 合同里守住每单净贡献底线</li>
+          <li>放慢新的不可逆承诺</li>
+        </ul>
+        <ul>
+          <li>停止新的不可逆承诺</li>
+          <li>重谈或退出低于盈亏线的合作</li>
+          <li>把资本转向 Delivery 与国际市场</li>
+          <li>在已被绕开的城市转向车队运营、融资等服务角色</li>
+        </ul>
+        <div class="rh">投资者<small>研究框架中的通用规则示例</small></div>
+        <ul>
+          <li>写下论点和论点破裂条件，即各项红灯</li>
+          <li>按安全边际决定是否参与、参与多少</li>
+          <li>单独评估 Delivery Hero 收购</li>
+          <li>每季更新盈亏平衡权重</li>
+        </ul>
+        <ul>
+          <li>安全边际达到 20% 之前不加码</li>
+          <li>重点看 Q3 的抽成率与分部利润率</li>
+        </ul>
+        <ul>
+          <li>论点破裂：减持或退出，除非价格已不高于 $54.36</li>
+          <li>反之，若出现上行确认（AV 城市达到 15 个、份额继续上升），提高 A 的权重</li>
+        </ul>
+      </div>
+    </div>
+    <footer><span>投资者一栏不是个人投资建议。来源：决策报告「管理层与投资者该做什么」</span><span class="pg">07 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">检验</p>
+      <h2>7 条事前主张已冻结：之后每份财报只用于佐证或修正</h2>
+      <p class="sub">若「双渠道共存、且论点未破裂」成立，接下来应当看到——</p>
+    </header>
+    <div class="body">
+      <table class="claims">
+        <thead><tr><th>编号</th><th>何时检验</th><th>应当看到</th><th>若没有看到</th><th>2026Q2 参照读数</th></tr></thead>
+        <tbody>
+          <tr><td>H1</td><td>2026Q3 财报</td><td>集团 GB 不低于指引下限 $58.25bn</td><td>低于 $56.29bn（指引中点的 95%）即为反驳</td><td>指引区间 $58.25—60.25bn</td></tr>
+          <tr><td>H2</td><td>2026Q3 起每季</td><td>Mobility 固定汇率增速 ≥ 13%</td><td>M1 亮黄灯</td><td>20%</td></tr>
+          <tr><td>H3</td><td>2026Q3 起每季</td><td>Mobility 分部利润率同比 ≥ 0</td><td>抽成下行不再被抵消，M2 趋近红灯</td><td>+0.36pp</td></tr>
+          <tr><td>H4</td><td>2026Q3 起每季</td><td>调整后抽成率同比不差于 −1.3pp</td><td>M2 恶化</td><td>−1.27pp，<b>余量仅 0.03pp</b></td></tr>
+          <tr><td>H5</td><td>2026Q4 财报</td><td>Uber 渠道 AV 城市 ≥ 10 个</td><td>U1 执行落后</td><td>7 个</td></tr>
+          <tr><td>H6</td><td>2026Q3 起每季</td><td>公司继续称成熟 AV 市场份额同比上升</td><td>陈述反转即 M1 红灯</td><td>上升（LA／SF／Phoenix）</td></tr>
+          <tr><td>H7</td><td>2026Q3 起每季</td><td>TTM CapEx／营收 ≤ 0.8%，且 AV 第三方融资有进展</td><td>M3 亮黄灯</td><td>0.56%</td></tr>
+        </tbody>
+      </table>
+      <p class="callout"><b>需要事先说清：</b>未来一两季的财报主要能排除「近期突然恶化」，还不足以区分「聚合器胜出」与「被绕开」，因为 AV 目前体量很小。区分两者主要靠 H3、H4 的利润率信号，以及 H5、H6 这类 AV 专属信息。</p>
+    </div>
+    <footer><span>来源：冻结记录 inv-ew-v1-freeze.json（claims H1—H7）。2026Q2 读数只是参照起点，不是检验结果。</span><span class="pg">08 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">战略补充（2026-09-26 检索，不改冻结结论）</p>
+      <h2>多极化不会自动利好 Uber：车队得算得过「接入 Uber」这笔账</h2>
+      <p class="sub">Uber 不必押注哪家技术胜出，但必须让需要外部需求的车队发现：接入 Uber 的边际利润，高于因此损失的直营利润和接入成本。</p>
+    </header>
+    <div class="body c2">
+      <div>
+        <h3>Waymo 的美国城市（抓取时）</h3>
+        <div class="units" id="units" role="img" aria-label="Waymo 美国城市：2 城经 Uber，13 城自营，17 城列为下一站"></div>
+        <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>2 城经 Uber</span><span><i class="sw" style="background:var(--axis)"></i>13 城自营</span><span><i class="sw" style="box-shadow:inset 0 0 0 1.5px var(--axis)"></i>17 城列为下一站</span></div>
+        <h3 style="margin-top:.8rem">Uber 渠道的 AV 城市</h3>
+        <div class="meter" id="meter" role="img" aria-label="Uber 渠道 AV 城市 7 个，H5 底线 10 个，年底目标最多 15 个"></div>
+        <div class="mlabels" id="mlabels"></div>
+        <div class="tiles" style="grid-template-columns:1fr 1fr">
+          <div class="tile"><p class="k">合作方承诺车辆</p><p class="v">约 120,000<small>辆</small></p></div>
+          <div class="tile"><p class="k">未来数年 AV 资本承诺</p><p class="v">&gt; $10bn</p></div>
+        </div>
+        <p class="note" style="margin-top:.6rem">在役、目标、承诺与未来资金是四种口径，不能相加，也不能证明同一城区有可替换的运力。</p>
+      </div>
+      <div class="chain">
+        <div class="pro"><h3>成立条件（正向链条，待验证）</h3>同城、同服务区、相近时段有多家独立车队 → 单家供给不足，乘客跨 app 的搜寻成本上升 → 能同时接人工车与多家 AV 的入口提升匹配率与车辆利用率 → 车队愿付不超过其可归因增量利润的费用 → Uber 扣除人工单蚕食和资本投入后仍有正的净贡献。<b>最后一步尚无任何公告能证明。</b></div>
+        <div class="con"><h3>反例（反向链条，真实存在）</h3>Waymo 2025 年完成 1,500 万次行程，新城市继续用自有 app 招募乘客；Zoox 接入 Uber 的同时保留自有 app。技术越多，也可能推高用户切换、车队议价和价格竞争：单量上升，每单佣金下降。</div>
+        <div><h3>决策检验</h3><b>支持：</b>同城引入第二家独立车队后，覆盖、完单与车辆利用率提高，每单净贡献与 Mobility 利润率不恶化，且第三方承担主要车辆资本。<br><b>否定：</b>AV 城市增加，而自有 app 吃掉密集订单、抽成与利润率继续下行，或资本无法回收——应切回 B／C，而不是 A。</div>
+      </div>
+    </div>
+    <footer><span>来源：决策报告「战略补充」。Waymo 城市为抓取时状态（av-channel-events.csv）；AV 城市、车辆与资本承诺为公司陈述（disclosures.csv），未经独立核实。</span><span class="pg">09 / 10</span></footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <p class="kicker">边界与复核</p>
+      <h2>结论可以逐项复核，但高度依赖长期利润率假设</h2>
+      <p class="sub">哪些是事实、哪些是假设，以及哪些分析没有纳入结论</p>
+    </header>
+    <div class="body c2">
+      <div>
+        <h3>主要局限</h3>
+        <ul class="note">
+          <li>终值占 EV 的 67%—74%：结论高度依赖长期利润率与增长。</li>
+          <li>抽成率调整依赖公司所称的「约 400bp」，残差约 ±0.5pp，恰好覆盖黄灯线；若实际影响在约 427bp 以上，M2 回到绿灯，只信 B 时的结论随之从「观望」变为「值得」。</li>
+          <li>C 只计入美国前 20 城；美国占比用营收代理（含加拿大）；夺取率 50% 是纯假设。</li>
+          <li>预警以季度披露为主，约滞后一个季度；Waymo 与 Uber 的逐城经济没有公开数据。</li>
+          <li>Delivery Hero 收购（预计 2027 年下半年交割）不在情景之内，需单独评估。</li>
+          <li>未纳入结论：集团 R/G/V 事后验收（需要 2026Q3—2027Q2 的实际财报）；Austin／Atlanta 的城市因果识别（缺同城对照与结算数据）。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>证据分层</h3>
+        <table class="facts">
+          <tbody>
+            <tr><th>公开事实</th><td>2024Q3—2026Q2 集团与分部数据 346 格，逐格对照 IR 原件；CPUC 的 Waymo 行程；收盘价</td></tr>
+            <tr><th>公司陈述</th><td>24 条：AV 城市与目标、资本承诺、份额陈述等，未经独立核实</td></tr>
+            <tr><th>冻结规则</th><td>INV-v1（门槛 10%；安全边际 10%，黄灯时 20%；不设权重）；EW-v1 阈值</td></tr>
+            <tr><th>研究假设</th><td>A/B/C 的增速、利润率、AV 现金与永续增长；C 的夺取率 50%</td></tr>
+            <tr><th>未知</th><td>抽成下行的原因；AV 对抽成与份额的因果影响；Waymo 与 Uber 的真实结算</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top:1rem">版本与复核</h3>
+        <p class="note">数据冻结包 2026-09-25（37 个来源、78 行）；规则 INV-v1／EW-v1 于 2026-09-26 冻结；报告 P8-v2。本页图表数据由测试与冻结代码逐项对账：</p>
+        <pre>python3 -m unittest -v test_phase8_report
+python3 verify_readiness.py</pre>
+      </div>
+    </div>
+    <footer><span>所有数字都是研究假设下的条件结果，不是目标价、未来实际或个人投资建议。完整论证见<a href="decision-report-v2.zh-CN.md">决策报告 v2</a>。</span><span class="pg">10 / 10</span></footer>
+  </div>
+</section>
+
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p style="position:fixed;bottom:0;left:0;right:0;padding:.5rem;background:#fff;text-align:center">本页图表需要启用 JavaScript；文字结论不受影响。</p></noscript>
+
+<!-- Chart data: generated from phase1_scenarios.py (INV-v1/EW-v1); test_phase8_report.py checks it against the frozen code. -->
+<script type="application/json" id="data">
+{"price": 69.22, "mos": {"yellow": 0.2, "green": 0.1},
+ "scenarios": [
+  {"id": "A", "name": "聚合器胜出", "desc": "多家 AV 车队接入 Uber，AV 带来增量需求", "value": 97.05, "rate": 12.8},
+  {"id": "B", "name": "双渠道共存", "desc": "直营与 Uber 渠道并存，议价力逐步下降", "value": 80.99, "rate": 11.2},
+  {"id": "C", "name": "被绕开／压缩", "desc": "核心城区份额流失、抽成下降、AV 投入无回收", "value": 54.36, "rate": 8.3}],
+ "breakeven": {
+  "yellow": [{"view": "只信 B", "a": 0, "worth": null, "avoid": 44.2}, {"view": "A:B = 1:3", "a": 0.25, "worth": 6.3, "avoid": 51.5}, {"view": "A:B = 1:1", "a": 0.5, "worth": 17.2, "avoid": 57.1}],
+  "green": [{"view": "只信 B", "a": 0, "worth": 18.2, "avoid": 44.2}, {"view": "A:B = 1:3", "a": 0.25, "worth": 28.9, "avoid": 51.5}, {"view": "A:B = 1:1", "a": 0.5, "worth": 37.2, "avoid": 57.1}]},
+ "drivers": [
+  {"id": "M2", "name": "抽成压缩（M2）", "detail": "Mobility 利润率每年 −0.3pp（B 为 +0.1pp）", "loss": 16.36},
+  {"id": "T", "name": "长期增长", "detail": "永续增长 1.5%（B 为 2.5%）", "loss": 7.56},
+  {"id": "M1", "name": "份额流失（M1）", "detail": "Waymo 等拿走美国前 20 城一半份额", "loss": 3.85},
+  {"id": "M3", "name": "AV 投入（M3）", "detail": "每年 $2.2bn、全无回收（B 为回收一半）", "loss": 1.98}],
+ "ew": {"quarters": ["2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2"],
+  "take": [null, 1.6, 0.5, 0.83, 0.08, -0.42, -0.91, -1.27],
+  "margin": [0.82, 0.26, 0.35, 0.39, 0.11, 0.33, 0.2, 0.36],
+  "adjusted": ["2026Q1", "2026Q2"], "error": 0.5, "take_yellow": -1, "margin_yellow": 0},
+ "waymo": {"uber": 2, "own": 13, "next": 17},
+ "av_cities": {"live": 7, "h5": 10, "target": 15}}
+</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const usd = v => '$' + v.toFixed(2);
+const minus = s => s.replace('-', '−');
+const pp = v => v == null ? '不可比' : minus((v > 0 ? '+' : '') + v.toFixed(2)) + 'pp';
+const rel = v => minus((v > 0 ? '+' : '') + Math.round(v * 100)) + '%';
+
+// Text goes in via textContent only.
+function h(parent, tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+function s(parent, tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+
+const tip = $('#tip');
+function showTip(title, rows, x, y) {
+  tip.replaceChildren();
+  h(tip, 'div', 't', title);
+  for (const [value, label, color] of rows) {
+    const r = h(tip, 'div', 'r');
+    if (color) h(r, 'i').style.background = color;
+    h(r, 'b', '', value);
+    h(r, 'span', '', label);
+  }
+  tip.hidden = false;
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y - ht - 12 < 8 ? y + 18 : y - ht - 12) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+addEventListener('scroll', hideTip, {passive: true});
+function hover(node, content) {  // content() -> [title, rows]; same readout on hover and keyboard focus
+  node.setAttribute('tabindex', '0');
+  const show = (x, y) => { const [t, r] = content(); showTip(t, r, x, y); };
+  node.addEventListener('pointermove', e => show(e.clientX, e.clientY));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => { const b = node.getBoundingClientRect(); show(b.left + b.width / 2, b.top); });
+  node.addEventListener('blur', hideTip);
+}
+function tableView(fig, head, rows, textCols = [0]) {  // every chart gets a table twin
+  const t = h(fig, 'table'), tr = t.createTHead().insertRow();
+  const cls = i => textCols.includes(i) ? '' : 'num';
+  head.forEach((c, i) => h(tr, 'th', cls(i), c));
+  const body = t.createTBody();
+  for (const r of rows) { const row = body.insertRow(); r.forEach((c, i) => h(row, 'td', cls(i), c)); }
+  const b = h(fig.querySelector('.fhead'), 'button', 'tv', '数据表');
+  b.type = 'button';
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => {
+    const on = fig.classList.toggle('show-table');
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? '图表' : '数据表';
+  };
+}
+
+// Slide 2: scenario values on one price axis
+(() => {
+  const fig = $('#f-value'), svg = fig.querySelector('.chart svg');
+  const W = 1120, H = 250, lo = 45, hi = 105, x = v => 40 + (v - lo) / (hi - lo) * (W - 80);
+  const P = D.price, gG = P * (1 + D.mos.green), gY = P * (1 + D.mos.yellow);
+  const top = 56, base = 172, cy = 116;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  for (let v = 50; v <= 100; v += 10) {
+    s(svg, 'line', {x1: x(v), x2: x(v), y1: top, y2: base, class: 'grid'});
+    s(svg, 'text', {x: x(v), y: base + 20, 'text-anchor': 'middle', class: 'tick'}, '$' + v);
+  }
+  s(svg, 'rect', {x: x(gG), y: top, width: x(gY) - x(gG), height: base - top, class: 'zone'});
+  s(svg, 'text', {x: (x(gG) + x(gY)) / 2, y: top + 18, 'text-anchor': 'middle', class: 'l2'}, '取决于 M2 灯号');
+  s(svg, 'line', {x1: 40, x2: W - 40, y1: base, y2: base, class: 'axis'});
+  for (const [v, anchor, dx, a, b] of [[gG, 'end', -8, `绿灯门槛 ${usd(gG)}`, '安全边际 10%'],
+                                       [gY, 'start', 8, `黄灯门槛 ${usd(gY)}`, '安全边际 20%（当前适用）']]) {
+    s(svg, 'line', {x1: x(v), x2: x(v), y1: top, y2: base + 46, class: 'thr'});
+    s(svg, 'text', {x: x(v) + dx, y: base + 40, 'text-anchor': anchor, class: 'b'}, a);
+    s(svg, 'text', {x: x(v) + dx, y: base + 58, 'text-anchor': anchor, class: 'l2'}, b);
+  }
+  s(svg, 'line', {x1: x(P), x2: x(P), y1: top - 12, y2: base, class: 'price'});
+  s(svg, 'text', {x: x(P), y: top - 20, 'text-anchor': 'middle', class: 'b'}, `现价 ${usd(P)}`);
+  for (const c of D.scenarios) {
+    const g = s(svg, 'g', {class: 'mark', 'aria-label': `${c.id} ${c.name} ${usd(c.value)}`});
+    s(g, 'circle', {cx: x(c.value), cy, r: 18, class: 'hit'});
+    s(g, 'circle', {cx: x(c.value), cy, r: 7, class: 'dot'});
+    s(g, 'text', {x: x(c.value), y: cy - 16, 'text-anchor': 'middle', class: 'b halo'}, `${c.id} ${usd(c.value)}`);
+    s(g, 'text', {x: x(c.value), y: cy + 30, 'text-anchor': 'middle', class: 'l2 halo'}, `较现价 ${rel(c.value / P - 1)}`);
+    hover(g, () => [`${c.id} ${c.name}`, [[usd(c.value), '每股价值'], [rel(c.value / P - 1), '相对现价'],
+                                           [c.rate.toFixed(1) + '%', '按现价买入的隐含年化回报']]]);
+  }
+  tableView(fig, ['项目', '每股（美元）'], [...D.scenarios.map(c => [`${c.id} ${c.name}`, usd(c.value)]),
+    ['现价', usd(P)], ['绿灯门槛（安全边际 10%）', usd(gG)], ['黄灯门槛（安全边际 20%）', usd(gY)]]);
+
+  const cards = $('#scen');
+  for (const c of D.scenarios) {
+    const card = h(cards, 'div', 'sc'), t = h(card, 'div', 'sc-t');
+    h(t, 'span', 'sc-id', c.id);
+    h(t, 'span', '', c.name);
+    h(card, 'p', 'sc-d', c.desc);
+    const n = h(card, 'div', 'sc-n');
+    h(n, 'span', 'sc-v', usd(c.value));
+    h(n, 'span', '', `相对现价 ${rel(c.value / P - 1)}`);
+    h(n, 'span', '', `隐含年化回报 ${c.rate.toFixed(1)}%`);
+  }
+})();
+
+// Slide 3: break-even bands + B-only price gate, both driven by the M2 toggle
+(() => {
+  const fig = $('#f-bands'), root = fig.querySelector('.bands'), frame = fig.closest('.frame');
+  const names = ['值得（条件）', '观望', '回避'];
+  let mode = 'yellow';
+  const rows = D.breakeven.yellow.map((r, k) => {
+    h(root, 'div', 'bl', r.view);
+    const bar = h(root, 'div', 'bb'), segs = ['worth', 'watch', 'avoid'].map(c => h(bar, 'i', c));
+    const marks = h(root, 'div', 'bm');
+    segs.forEach((seg, i) => hover(seg, () => {
+      const {view, worth, avoid} = D.breakeven[mode][k];
+      const range = [worth == null ? '不可达' : `≤ ${worth}%`, `${worth ?? 0}%—${avoid}%`, `> ${avoid}%`][i];
+      return [view, [[range, `C 的概率在此区间 → ${names[i]}`]]];
+    }));
+    return {k, segs, a: h(marks, 'span'), b: h(marks, 'span')};
+  });
+  const ax = h(root, 'div', 'bx');
+  for (const t of [0, 25, 50, 75, 100]) h(ax, 'span', '', t + '%').style.left = t + '%';
+  h(root, 'div', 'bx-t', 'C 情景的概率（你的判断）');
+  tableView(fig, ['你对 A 与 B 的看法', '「值得」：C 不超过（黄灯）', '「值得」：C 不超过（黄灯解除）', '「回避」：C 超过'],
+    D.breakeven.yellow.map((r, k) => [r.view, r.worth == null ? '不可达' : r.worth + '%',
+                                       D.breakeven.green[k].worth + '%', r.avoid + '%']));
+
+  const gate = $('#gate'), glo = 60, ghi = 80, at = v => (v - glo) / (ghi - glo) * 100 + '%';
+  const B = D.scenarios.find(c => c.id === 'B').value, P = D.price;
+  const track = h(gate, 'div', 'g-track'), fill = h(track, 'i', 'g-fill');
+  for (const m of ['yellow', 'green']) {
+    const v = B / (1 + D.mos[m]), t = h(track, 'i', 'g-tick');
+    t.style.left = at(v);
+    h(t, 'span', '', `${usd(v)}\n${m === 'yellow' ? '黄灯' : '绿灯'}门槛价`);
+  }
+  const pm = h(track, 'i', 'g-price');
+  pm.style.left = at(P);
+  h(pm, 'span', '', `现价 ${usd(P)}`);
+  h(track, 'span', 'g-end', '$' + glo).style.left = '0';
+  h(track, 'span', 'g-end', '$' + ghi).style.right = '0';
+
+  function draw() {
+    for (const r of rows) {
+      const {worth, avoid} = D.breakeven[mode][r.k], w = worth ?? 0;
+      [w, avoid - w, 100 - avoid].forEach((v, i) => { r.segs[i].style.flexBasis = v + '%'; });
+      r.a.textContent = worth == null ? '不可达' : worth + '%';
+      r.a.className = worth == null ? 'start' : '';
+      r.a.style.left = w + '%';
+      r.b.textContent = avoid + '%';
+      r.b.style.left = avoid + '%';
+    }
+    fill.style.width = at(B / (1 + D.mos[mode]));
+    frame.dataset.mode = mode;
+  }
+  const buttons = frame.querySelectorAll('.ctl button');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    buttons.forEach(o => o.setAttribute('aria-pressed', o === b));
+    draw();
+  }));
+  draw();
+})();
+
+// Slide 4: per-share loss of each C setting applied alone to B (emphasis on M2)
+(() => {
+  const fig = $('#f-drivers'), root = fig.querySelector('.hbars'), max = 20;
+  for (const d of D.drivers) {
+    const n = h(root, 'div', 'hn');
+    h(n, 'b', '', d.name);
+    h(n, 'span', '', d.detail);
+    const t = h(root, 'div', 'ht');
+    h(t, 'i', 'hb' + (d.id === 'M2' ? ' em' : '')).style.width = d.loss / max * 100 + '%';
+    h(t, 'span', 'hv', '−' + usd(d.loss));
+    hover(t, () => [d.name, [['−' + usd(d.loss) + '／股', d.detail]]]);
+  }
+  const ax = h(root, 'div', 'hx');
+  for (let v = 0; v <= max; v += 5) h(ax, 'span', '', '$' + v).style.left = v / max * 100 + '%';
+  tableView(fig, ['机制（单独施加到 B）', '设定', '每股价值变化'], D.drivers.map(d => [d.name, d.detail, '−' + usd(d.loss)]), [0, 1]);
+})();
+
+// Slide 6: take rate vs margin, with thresholds, error bars and a crosshair
+(() => {
+  const fig = $('#f-signal'), svg = fig.querySelector('.chart svg'), E = D.ew, n = E.quarters.length;
+  const W = 760, H = 390, L = 44, R = 128, T = 16, B = 40, step = (W - L - R) / (n - 1);
+  const x = i => L + i * step, y = v => T + (2 - v) / 4 * (H - T - B);
+  const q = i => E.quarters[i].replace('Q', ' Q');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  for (const v of [-2, -1, 0, 1, 2]) {
+    s(svg, 'line', {x1: L, x2: W - R, y1: y(v), y2: y(v), class: v ? 'grid' : 'axis'});
+    s(svg, 'text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick'}, v > 0 ? '+' + v : minus(String(v)));
+  }
+  E.quarters.forEach((_, i) => s(svg, 'text', {x: x(i), y: H - 14, 'text-anchor': 'middle', class: 'tick'}, q(i)));
+  s(svg, 'line', {x1: L, x2: W - R, y1: y(E.take_yellow), y2: y(E.take_yellow), class: 'thr'});
+  s(svg, 'text', {x: L + 6, y: y(E.take_yellow) + 17, class: 'l2'}, `抽成率黄灯线 ${minus(String(E.take_yellow))}pp`);
+  s(svg, 'text', {x: L + 6, y: y(E.margin_yellow) + 17, class: 'l2'}, `利润率黄灯线 ${E.margin_yellow}`);
+  const series = [['take', 'var(--blue)', '调整后抽成率同比', '抽成率'], ['margin', 'var(--orange)', '分部利润率同比', '利润率']];
+  for (const [k, color] of series) {
+    const pts = E[k].map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+    s(svg, 'polyline', {points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  }
+  for (const quarter of E.adjusted) {
+    const i = E.quarters.indexOf(quarter), v = E.take[i], g = s(svg, 'g', {stroke: 'var(--blue)', 'stroke-width': 1.5});
+    s(g, 'line', {x1: x(i), x2: x(i), y1: y(v + E.error), y2: y(v - E.error)});
+    for (const e of [E.error, -E.error]) s(g, 'line', {x1: x(i) - 5, x2: x(i) + 5, y1: y(v + e), y2: y(v + e)});
+  }
+  for (const [k, color, , short] of series) {
+    E[k].forEach((v, i) => v != null && s(svg, 'circle', {cx: x(i), cy: y(v), r: 4, fill: color, stroke: 'var(--surface)', 'stroke-width': 2}));
+    s(svg, 'text', {x: W - R + 12, y: y(E[k][n - 1]) + 5, class: 'b'}, `${short} ${pp(E[k][n - 1])}`);
+  }
+  const xh = s(svg, 'line', {y1: T, y2: H - B, class: 'xhair', visibility: 'hidden'});
+  const hit = s(svg, 'rect', {x: L - step / 2, y: T, width: W - L - R + step, height: H - T - B, class: 'hit',
+                              tabindex: 0, 'aria-label': '逐季读数：左右方向键切换季度'});
+  let cur = n - 1;
+  const readout = i => {
+    cur = Math.max(0, Math.min(n - 1, i));
+    xh.setAttribute('x1', x(cur));
+    xh.setAttribute('x2', x(cur));
+    xh.setAttribute('visibility', 'visible');
+    const adj = E.adjusted.includes(E.quarters[cur]) ? `（±${E.error}）` : '';
+    return [q(cur), series.map(([k, color, name]) => [pp(E[k][cur]) + (k === 'take' ? adj : ''), name, color])];
+  };
+  const off = () => { hideTip(); xh.setAttribute('visibility', 'hidden'); };
+  const fromKeys = () => { const [t, r] = readout(cur), p = new DOMPoint(x(cur), T).matrixTransform(svg.getScreenCTM()); showTip(t, r, p.x, p.y); };
+  hit.addEventListener('pointermove', e => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const [t, r] = readout(Math.round((p.x - L) / step));
+    showTip(t, r, e.clientX, e.clientY);
+  });
+  hit.addEventListener('pointerleave', off);
+  hit.addEventListener('focus', fromKeys);
+  hit.addEventListener('blur', off);
+  hit.addEventListener('keydown', e => {
+    const d = {ArrowLeft: -1, ArrowRight: 1}[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); cur += d; fromKeys(); }
+  });
+  tableView(fig, ['季度', '调整后抽成率同比', '调整误差', '分部利润率同比'],
+    E.quarters.map((_, i) => [q(i), pp(E.take[i]), E.adjusted.includes(E.quarters[i]) ? `±${E.error}pp` : '—', pp(E.margin[i])]));
+})();
+
+// Slide 9: Waymo channel split and Uber AV-city progress
+(() => {
+  const units = $('#units');
+  for (const [cls, k] of [['u', 'uber'], ['', 'own'], ['n', 'next']]) for (let i = 0; i < D.waymo[k]; i++) h(units, 'i', cls);
+  const A = D.av_cities, at = v => v / A.target * 100 + '%', m = $('#meter'), labels = $('#mlabels');
+  h(m, 'i').style.width = at(A.live);
+  h(m, 'b').style.left = at(A.h5);
+  h(labels, 'span', '', `${A.live} 城在役`).style.left = at(A.live);
+  h(labels, 'span', '', `${A.h5} 城（H5 底线）`).style.left = at(A.h5);
+  h(labels, 'span', 'end', `${A.target} 城（年底目标上限）`).style.left = '100%';
+})();
+
+// Presenting: ← → / PageUp PageDown move one slide, F toggles full screen
+const slides = [...document.querySelectorAll('.slide')];
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const d = {ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1}[e.key];
+  if (d) {
+    e.preventDefault();
+    const now = slides.reduce((best, sl, i) =>
+      Math.abs(sl.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? i : best, 0);
+    const next = slides[Math.max(0, Math.min(slides.length - 1, now + d))];
+    next.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  } else if (e.key === 'f' || e.key === 'F') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  }
+});
+</script>
+</body>
+</html>

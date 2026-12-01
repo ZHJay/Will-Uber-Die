@@ -1,0 +1,280 @@
+{
+  "freeze_id": "INV-v1/EW-v1",
+  "frozen_on": "2026-09-26",
+  "information_cutoff": "2026-09-25",
+  "reference_price_usd": 69.22,
+  "reference_price_source": "PRICE-0924",
+  "approvals": [
+    {
+      "id": "J-INV-H",
+      "decision": "hurdle rate 10% nominal USD",
+      "approved_on": "2026-09-26"
+    },
+    {
+      "id": "J-INV-MOS",
+      "decision": "margin of safety 10%; 20% when any of M1-M3 is yellow",
+      "approved_on": "2026-09-26"
+    },
+    {
+      "id": "J-INV-W",
+      "decision": "no subjective scenario weights; report break-even C weights only",
+      "approved_on": "2026-09-26"
+    },
+    {
+      "id": "INV-SCENARIOS",
+      "decision": "A/B/C parameters in INV_COMMON and INV_SCENARIOS, valued at the single hurdle rate",
+      "approved_on": "2026-09-26"
+    },
+    {
+      "id": "EW-THRESHOLDS",
+      "decision": "EW_THRESHOLDS and the event rules of ew_status",
+      "approved_on": "2026-09-26"
+    }
+  ],
+  "parameters": {
+    "HURDLE": 0.1,
+    "MARGINS_OF_SAFETY": {
+      "none": 0.1,
+      "yellow": 0.2
+    },
+    "INV_COMMON": {
+      "delivery_growth": [
+        0.18,
+        0.15,
+        0.13,
+        0.11,
+        0.09
+      ],
+      "freight_growth": 0.05,
+      "delivery_margin_step": 0.002,
+      "corporate_step": -0.0005,
+      "mobility_margin_shift": 0,
+      "tax": [
+        0.15,
+        0.15,
+        0.15,
+        0.19,
+        0.23
+      ],
+      "stub_tax": 0.09,
+      "da": 0.0035,
+      "capex": [
+        0.0015,
+        0.0015,
+        0.0015,
+        0.0015,
+        0.0035
+      ],
+      "nwc": 0
+    },
+    "INV_SCENARIOS": {
+      "A": {
+        "mobility_growth": [
+          0.2,
+          0.18,
+          0.16,
+          0.14,
+          0.12
+        ],
+        "mobility_margin_step": 0.0025,
+        "av_outflow": 0,
+        "terminal": 0.025
+      },
+      "B": {
+        "mobility_growth": [
+          0.17,
+          0.15,
+          0.13,
+          0.11,
+          0.09
+        ],
+        "mobility_margin_step": 0.001,
+        "av_outflow": 1.1,
+        "terminal": 0.025
+      },
+      "C": {
+        "mobility_growth": [
+          0.17,
+          0.15,
+          0.13,
+          0.11,
+          0.09
+        ],
+        "mobility_margin_step": -0.003,
+        "av_outflow": 2.2,
+        "terminal": 0.015,
+        "capture": 0.5
+      }
+    },
+    "EW_THRESHOLDS": {
+      "EW-01": [
+        13,
+        8
+      ],
+      "EW-02": [
+        0,
+        -0.3
+      ],
+      "EW-03": [
+        -1,
+        -1
+      ],
+      "EW-05": [
+        0,
+        0
+      ],
+      "EW-05_mapcs": 10,
+      "EW-06": [
+        0.8,
+        1.2
+      ],
+      "EW-07": 80,
+      "EW-08": [
+        10,
+        15
+      ]
+    }
+  },
+  "data_sha256": {
+    "data/frozen/2026-09-25/group-history.csv": "c92c2f66a88f8eaa8fe73549778713e2b0df0880991919a2a77de48dcd8f800b",
+    "data/derived/2026-09-25/segment-history.csv": "dde3f9791189cbb777cddfcbfda87f092a7197a867f3b535dd89beaa141ea426",
+    "data/derived/2026-09-25/disclosures.csv": "81cff0b6d805cb24688326f4957332dbf3b5a2f06c62129aac53a6a6e9de1a88",
+    "data/derived/2026-09-25/av-channel-events.csv": "fd3a750252029c7d9c256b35fc20f35b96f0f79811d56e121c9913b8632f3958"
+  },
+  "outputs_at_freeze": {
+    "stance": "DEPENDS_ON_WEIGHTS",
+    "margin_of_safety": 0.2,
+    "values_usd": {
+      "A": 97.0529081857505,
+      "B": 80.99228901774651,
+      "C": 54.361947626148606
+    },
+    "implied_rates": {
+      "A": 0.12796467900580638,
+      "B": 0.1119179203417936,
+      "C": 0.08277841395609731
+    },
+    "breakeven": {
+      "0": {
+        "worth_if_c_at_most": null,
+        "avoid_if_c_above": 0.4420630154392527
+      },
+      "0.25": {
+        "worth_if_c_at_most": 0.06341694708104051,
+        "avoid_if_c_above": 0.5151635892975608
+      },
+      "0.5": {
+        "worth_if_c_at_most": 0.17191248386948071,
+        "avoid_if_c_above": 0.5713279481014066
+      }
+    },
+    "breakeven_if_m1_m3_green": {
+      "0": {
+        "worth_if_c_at_most": 0.1821339406214601,
+        "avoid_if_c_above": 0.4420630154392527
+      },
+      "0.25": {
+        "worth_if_c_at_most": 0.2892902681893002,
+        "avoid_if_c_above": 0.5151635892975608
+      },
+      "0.5": {
+        "worth_if_c_at_most": 0.37162021598544326,
+        "avoid_if_c_above": 0.5713279481014066
+      }
+    },
+    "mechanisms": {
+      "M1": "GREEN",
+      "M2": "YELLOW",
+      "M3": "GREEN",
+      "M4": "GREEN",
+      "M5": "GREEN"
+    },
+    "indicators": {
+      "EW-01": "GREEN",
+      "EW-02": "GREEN",
+      "EW-06": "GREEN",
+      "EW-03": "YELLOW",
+      "EW-05": "GREEN",
+      "EW-07": "GREEN",
+      "EW-09": "GREEN",
+      "EW-10": "GREEN",
+      "EW-08": "PENDING"
+    },
+    "m6_masking": false
+  },
+  "claims": [
+    {
+      "id": "H1",
+      "check_at": "2026Q3",
+      "metric": "group Gross Bookings, USD million",
+      "corroborates": ">= 58250 (guidance low)",
+      "refutes": "< 56287.5 (frozen G line)",
+      "thresholds": {
+        "guidance_low": 58250,
+        "guidance_high": 60250,
+        "g_line": 56287.5
+      }
+    },
+    {
+      "id": "H2",
+      "check_at": "each quarter from 2026Q3",
+      "metric": "EW-01 Mobility GB cc YoY %",
+      "corroborates": ">= 13",
+      "refutes": "< 13",
+      "thresholds": {
+        "floor": 13
+      }
+    },
+    {
+      "id": "H3",
+      "check_at": "each quarter from 2026Q3",
+      "metric": "EW-02 Mobility margin YoY pp",
+      "corroborates": ">= 0",
+      "refutes": "< 0",
+      "thresholds": {
+        "floor": 0
+      }
+    },
+    {
+      "id": "H4",
+      "check_at": "each quarter from 2026Q3",
+      "metric": "EW-03 adjusted Mobility take-rate YoY pp",
+      "corroborates": ">= -1.3",
+      "refutes": "< -1.3",
+      "thresholds": {
+        "floor": -1.3
+      }
+    },
+    {
+      "id": "H5",
+      "check_at": "2026Q4",
+      "metric": "AV cities live on Uber at year-end 2026",
+      "corroborates": ">= 10",
+      "refutes": "< 10",
+      "thresholds": {
+        "floor": 10,
+        "company_target": 15
+      }
+    },
+    {
+      "id": "H6",
+      "check_at": "each quarter from 2026Q3",
+      "metric": "company statement on Uber share in mature AV markets",
+      "corroborates": "higher year over year",
+      "refutes": "flat or lower",
+      "thresholds": {
+        "direction_floor": 1
+      }
+    },
+    {
+      "id": "H7",
+      "check_at": "each quarter from 2026Q3",
+      "metric": "EW-06 TTM CapEx / revenue % and third-party AV financing",
+      "corroborates": "<= 0.8 with financing progress",
+      "refutes": "> 0.8",
+      "thresholds": {
+        "ceiling": 0.8
+      }
+    }
+  ]
+}

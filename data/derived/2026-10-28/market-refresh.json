@@ -1,0 +1,89 @@
+{
+  "refresh_id": "MR-2026-10-28",
+  "rule_version": "INV-v1/EW-v1 unchanged",
+  "fundamentals_cutoff": "2026-09-25",
+  "market_cutoff": "2026-10-28",
+  "price": {
+    "value": 65.27,
+    "unit": "USD/share",
+    "date": "2026-10-28",
+    "source": "Longbridge UBER.US regular-session close; 52-week low per Longbridge news 2026-10-28"
+  },
+  "next_release": {
+    "period": "2026Q3",
+    "date": "2026-11-04",
+    "timing": "before US open",
+    "source": "Longbridge finance calendar",
+    "gb_consensus_usd_mn": 59780,
+    "gb_consensus_source": "BofA preview via Longbridge news 2026-10-28"
+  },
+  "uk_vat_2028": {
+    "measure": "full-fare VAT on large private hire operators from 2028-01-02; GBP 50m fare-turnover threshold proposed",
+    "receipts_gbp_mn": {"2028": 385, "2029": 395, "2030": 410, "2031": 425},
+    "receipts_note": "HMT Budget 2026 costings for fiscal 2028-29..2031-32, mapped to calendar 2028-2031",
+    "gbpusd": 1.3288,
+    "gbpusd_source": "ECB reference rate 2026-10-28 via Frankfurter",
+    "assumption": "upper bound: Uber bears all receipts of all operators and passes none to riders",
+    "source": "https://www.taxi-point.co.uk/post/budget-bombshell-for-private-hire-firms-as-government-plans-full-20-vat-on-fares-but-smaller-operat"
+  },
+  "events": [
+    {
+      "date": "2026-06-29",
+      "summary": "Waymo no longer on Uber in Phoenix; Waymo says it ended in May at the contracted end date; about a dozen vehicles folded back into the Waymo app",
+      "source": "https://techcrunch.com/2026/06/29/waymo-and-uber-quietly-part-ways-in-phoenix/",
+      "pre_cutoff": true,
+      "ew_event": {"event_type": "uber_exit", "city": "Phoenix", "operator": "Waymo", "channel": "uber", "status": "ended"},
+      "ew_effect": "omitted from the frozen EW-10 log; under the literal rule EW-10 RED",
+      "ruling": {"decision": "not counted; baseline kept", "by": "author", "on": "2026-10-29", "reason": "pre-baseline change already reflected in the baseline state (Phoenix = Waymo own app)"}
+    },
+    {
+      "date": "2026-07-24",
+      "summary": "Uber confirms Waymo will launch its own app in Austin and Atlanta in January 2028 alongside Uber; Waymo stays on Uber there through at least May 2028; exclusivity ends",
+      "source": "https://www.cnbc.com/2026/07/24/uber-and-waymo-to-end-exclusivity-arrangement-in-atlanta-and-austin.html",
+      "pre_cutoff": true,
+      "ew_effect": "announcement only; EW-10 YELLOW when the own app actually launches (2028-01)"
+    },
+    {
+      "date": "2026-10-08",
+      "summary": "Uber and Pony.ai to begin London robotaxi testing; no passenger launch date",
+      "source": "https://techcrunch.com/2026/10/08/uber-and-chinas-pony-ai-plan-to-launch-robotaxis-in-london/",
+      "ew_effect": "none: testing, London already planned in the baseline"
+    },
+    {
+      "date": "2026-10-14",
+      "summary": "Waymo opens San Antonio, San Diego and Tampa to all riders in its own app",
+      "source": "https://www.driverlessrider.com/waymo-cities/",
+      "ew_effect": "none: already own-app cities in the baseline"
+    },
+    {
+      "date": "2026-10-21",
+      "summary": "Tesla names Las Vegas, Phoenix, Jacksonville and San Antonio as next robotaxi cities; unsupervised own-app service in Austin, Dallas, Houston, Miami, Orlando, Tampa",
+      "source": "https://www.basenor.com/blogs/news/tesla-names-next-4-robotaxi-cities-las-vegas-phoenix-jacksonville-san-antonio",
+      "ew_effect": "none: Tesla is not an Uber AV partner; context for C (direct own-app competition); source is a third-party tracker"
+    },
+    {
+      "date": "2026-10-27",
+      "summary": "Waymo adds about 250 square miles across LA, Nashville, Orlando, San Diego and the Bay Area; no new city",
+      "source": "https://electrek.co/2026/10/27/waymo-expansion-250-square-miles-five-cities/",
+      "ew_effect": "none: no Uber-channel change"
+    },
+    {
+      "date": "2026-10-28",
+      "summary": "Alphabet Q3: Other Bets operating loss about USD 2.04bn vs 1.42bn a year earlier; GOOGL about -10% after hours",
+      "source": "https://www.benzinga.com/markets/earnings/26/10/62683676/googl-stock-headed-for-worst-single-day-decline-in-over-six-years-as-waymo-other-bets-widens-q3-loss-to-over-2-billion",
+      "ew_effect": "none: context on Waymo's cost of scaling"
+    },
+    {
+      "date": "2026-10-28",
+      "summary": "UK Budget 2026: full-fare VAT on large private hire operators from 2028",
+      "source": "https://www.taxi-point.co.uk/post/budget-bombshell-for-private-hire-firms-as-government-plans-full-20-vat-on-fares-but-smaller-operat",
+      "ew_effect": "none; valued as a sensitivity (uk_vat_2028)"
+    },
+    {
+      "date": "2026-10-27",
+      "summary": "Reported DoorDash-Instacart deal of about USD 17bn; Bloomberg says Uber stepped out of Instacart talks",
+      "source": "https://longbridge.com/news/303271917",
+      "ew_effect": "none: Delivery competition, outside the AV mechanisms"
+    }
+  ]
+}
